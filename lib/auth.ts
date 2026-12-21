@@ -10,7 +10,15 @@ const pool = new Pool({
 export const auth = betterAuth({
   database: pool,
 
-  baseURL: process.env.BETTER_AUTH_URL,
+  baseURL: {
+    allowedHosts: [
+      "localhost:3000",
+      "e-com-next-brown.vercel.app",
+      "e-com-next-*.vercel.app",
+    ],
+    protocol: "auto",
+    fallback: "https://e-com-next-brown.vercel.app",
+  },
 
   secret: process.env.BETTER_AUTH_SECRET,
 
