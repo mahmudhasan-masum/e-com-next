@@ -80,7 +80,6 @@ export default function AuthPage() {
         }
 
         setMessage("Registration successful! You can now login.");
-
         setIsLogin(true);
 
         return;
@@ -96,7 +95,16 @@ export default function AuthPage() {
         throw new Error(error.message);
       }
 
-      router.replace(getRedirectPath());
+      // Get logged-in user session
+      const { data: sessionData } = await authClient.getSession();
+
+      // Admin redirect
+      if (sessionData?.user?.role === "admin") {
+        router.replace("/back-end");
+      } else {
+        router.replace(getRedirectPath());
+      }
+
       router.refresh();
 
     } catch (err: unknown) {
@@ -140,11 +148,10 @@ export default function AuthPage() {
               setError("");
               setMessage("");
             }}
-            className={`py-3 rounded-lg font-semibold transition ${
-              isLogin
+            className={`py-3 rounded-lg font-semibold transition ${isLogin
                 ? "bg-white text-blue-600 shadow"
                 : "text-slate-500"
-            }`}
+              }`}
           >
             Login
           </button>
@@ -156,11 +163,10 @@ export default function AuthPage() {
               setError("");
               setMessage("");
             }}
-            className={`py-3 rounded-lg font-semibold transition ${
-              !isLogin
+            className={`py-3 rounded-lg font-semibold transition ${!isLogin
                 ? "bg-white text-blue-600 shadow"
                 : "text-slate-500"
-            }`}
+              }`}
           >
             Sign Up
           </button>
@@ -186,13 +192,11 @@ export default function AuthPage() {
           {/* Name */}
           {!isLogin && (
             <div>
-
               <label className="block text-sm font-medium mb-2">
                 Full Name
               </label>
 
               <div className="relative">
-
                 <User
                   className="absolute left-3 top-3.5 text-slate-400"
                   size={20}
@@ -206,20 +210,17 @@ export default function AuthPage() {
                   minLength={2}
                   className="w-full pl-11 pr-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500"
                 />
-
               </div>
             </div>
           )}
 
           {/* Email */}
           <div>
-
             <label className="block text-sm font-medium mb-2">
               Email Address
             </label>
 
             <div className="relative">
-
               <Mail
                 className="absolute left-3 top-3.5 text-slate-400"
                 size={20}
@@ -233,19 +234,16 @@ export default function AuthPage() {
                 autoComplete="email"
                 className="w-full pl-11 pr-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500"
               />
-
             </div>
           </div>
 
           {/* Password */}
           <div>
-
             <label className="block text-sm font-medium mb-2">
               Password
             </label>
 
             <div className="relative">
-
               <Lock
                 className="absolute left-3 top-3.5 text-slate-400"
                 size={20}
@@ -274,7 +272,6 @@ export default function AuthPage() {
                   <Eye size={20} />
                 )}
               </button>
-
             </div>
           </div>
 
