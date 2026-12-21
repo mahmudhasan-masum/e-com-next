@@ -35,14 +35,27 @@ export default async function DashboardLayout({
 }: {
     children: ReactNode;
 }) {
+
+    // Get current request headers
+    const requestHeaders = await headers();
+
+    // Get Better Auth session
     const session = await auth.api.getSession({
-        headers: await headers(),
+        headers: requestHeaders,
     });
 
+    // Debug information
+    console.log("[BACK-END AUTH]", {
+        hasSession: !!session,
+        role: session?.user?.role,
+    });
+
+    // Check login
     if (!session) {
         redirect("/login");
     }
 
+    // Check admin permission
     if (session.user.role !== "admin") {
         redirect("/");
     }
@@ -58,6 +71,7 @@ export default async function DashboardLayout({
                     <h1 className="text-2xl font-bold">
                         Mahmud <span className="text-violet-400">Shop</span>
                     </h1>
+
                     <p className="mt-1 text-sm text-slate-400">
                         Admin Panel
                     </p>
@@ -67,6 +81,7 @@ export default async function DashboardLayout({
                 <nav className="space-y-3">
                     {sidebarLinks.map((item, index) => (
                         <div key={index}>
+
                             {item.link ? (
                                 <Link
                                     href={item.link}
@@ -85,6 +100,7 @@ export default async function DashboardLayout({
                             {/* Submenu */}
                             {item.children && (
                                 <div className="ml-5 mt-2 space-y-1 border-l border-slate-700 pl-4">
+
                                     {item.children.map((child, childIndex) => (
                                         <Link
                                             key={childIndex}
@@ -103,8 +119,10 @@ export default async function DashboardLayout({
                                             {child.label}
                                         </Link>
                                     ))}
+
                                 </div>
                             )}
+
                         </div>
                     ))}
                 </nav>
@@ -128,7 +146,6 @@ export default async function DashboardLayout({
                         Profile
                     </Link>
 
-                    {/* Logout */}
                     <LogoutButton />
 
                 </div>
@@ -136,16 +153,19 @@ export default async function DashboardLayout({
 
             {/* Main Content */}
             <main className="min-w-0 p-5 md:p-8">
+
                 <div className="mb-6 rounded-xl bg-white p-5 shadow-sm">
                     <h2 className="text-2xl font-bold text-slate-800">
                         Welcome To Dashboard
                     </h2>
+
                     <p className="mt-1 text-sm text-slate-500">
                         Manage your store from one place.
                     </p>
                 </div>
 
                 {children}
+
             </main>
         </div>
     );
